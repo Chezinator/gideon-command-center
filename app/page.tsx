@@ -1,21 +1,80 @@
 'use client'
 
-import React, { useState, useEffect } from 'react'
+import React, { useState } from 'react'
 import KanbanBoard from '@/components/KanbanBoard'
 import AgentRoster from '@/components/AgentRoster'
 import KPICards from '@/components/KPICards'
-import TaskModal from '@/components/TaskModal'
-import TaskDetailPanel from '@/components/TaskDetailPanel'
-import AuthModal from '@/components/AuthModal'
 import { Task, Agent } from '@/lib/types'
-import { fetchTasks, subscribeToTasks } from '@/lib/db'
-import { getCurrentAgent } from '@/lib/auth'
 
-const AGENTS: Agent[] = [
+// Sample data
+const SAMPLE_TASKS: Task[] = [
+  {
+    id: '1',
+    title: 'Setup iMessage monitoring',
+    description: 'Create system to track appointment confirmations from parents',
+    status: 'in_progress',
+    project: 'dayhaven',
+    assignee: 'gideon',
+    priority: 'high',
+    cost_usd: 0,
+    created_at: new Date().toISOString(),
+    updated_at: new Date().toISOString(),
+  },
+  {
+    id: '2',
+    title: 'Email parsing system',
+    description: 'Finish email forwarding to avoid Google CASA costs',
+    status: 'todo',
+    project: 'dayhaven',
+    assignee: 'manus',
+    priority: 'high',
+    cost_usd: 45.23,
+    created_at: new Date().toISOString(),
+    updated_at: new Date().toISOString(),
+  },
+  {
+    id: '3',
+    title: 'DZINR marketing push',
+    description: 'Prepare for 4/20 launch with social media content',
+    status: 'backlog',
+    project: 'dzinr',
+    assignee: 'content-agent',
+    priority: 'high',
+    cost_usd: 128.50,
+    created_at: new Date().toISOString(),
+    updated_at: new Date().toISOString(),
+  },
+  {
+    id: '4',
+    title: 'Dayhaven soft launch',
+    description: 'Release to 10-15 Lake Whitney families',
+    status: 'backlog',
+    project: 'dayhaven',
+    assignee: 'manus',
+    priority: 'high',
+    cost_usd: 0,
+    created_at: new Date().toISOString(),
+    updated_at: new Date().toISOString(),
+  },
+  {
+    id: '5',
+    title: 'Market research',
+    description: 'Analyze competitor positioning for restaurant consulting',
+    status: 'done',
+    project: 'dayhaven',
+    assignee: 'research-agent',
+    priority: 'medium',
+    cost_usd: 12.75,
+    created_at: new Date().toISOString(),
+    updated_at: new Date().toISOString(),
+  },
+]
+
+const SAMPLE_AGENTS: Agent[] = [
   {
     id: 'gideon',
     name: 'Gideon',
-    role: 'orchestrator',
+    role: 'research',
     status: 'available',
     capacity: 10,
     current_load: 3,
@@ -47,99 +106,28 @@ const AGENTS: Agent[] = [
 ]
 
 export default function Dashboard() {
-  const [tasks, setTasks] = useState<Task[]>([])
+  const [tasks, setTasks] = useState<Task[]>(SAMPLE_TASKS)
   const [activeTab, setActiveTab] = useState<'kanban' | 'agents'>('kanban')
-  const [taskModalOpen, setTaskModalOpen] = useState(false)
-  const [selectedTask, setSelectedTask] = useState<Task | null>(null)
-  const [detailPanelOpen, setDetailPanelOpen] = useState(false)
-  const [authRequired] = useState(false)
-  const [loading, setLoading] = useState(true)
-  const currentAgent = getCurrentAgent()
 
-  // Load tasks on mount and subscribe to updates
-  useEffect(() => {
-    const loadTasks = async () => {
-      setLoading(true)
-      const data = await fetchTasks()
-      setTasks(data)
-      setLoading(false)
-    }
-
-    loadTasks()
-
-    // Subscribe to real-time task updates
-    const unsubscribe = subscribeToTasks(setTasks)
-    return unsubscribe
-  }, [])
-
-  // Check auth on mount
-  useEffect(() => {
-    // No-op: auth check happens on render via getCurrentAgent
-    // If no agent found, the JSX will render AuthModal
-  }, []) // Only run once on mount
-
-  const handleNewTask = () => {
-    setSelectedTask(null)
-    setTaskModalOpen(true)
-  }
-
-  const handleTaskSelect = (taskId: string) => {
-    const task = tasks.find((t) => t.id === taskId)
-    if (task) {
-      setSelectedTask(task)
-      setDetailPanelOpen(true)
-    }
-  }
-
-  const handleTaskSave = (savedTask: Task) => {
-    setTasks((prev) => {
-      const exists = prev.find((t) => t.id === savedTask.id)
-      if (exists) {
-        return prev.map((t) => (t.id === savedTask.id ? savedTask : t))
-      } else {
-        return [...prev, savedTask]
-      }
-    })
-  }
-
-  const handleTaskDelete = (taskId: string) => {
-    setTasks((prev) => prev.filter((t) => t.id !== taskId))
-    setDetailPanelOpen(false)
-  }
-
-  const handleEditTask = (task: Task) => {
-    setSelectedTask(task)
-    setTaskModalOpen(true)
-    setDetailPanelOpen(false)
-  }
-
-  if (authRequired) {
-    return <AuthModal />
+  const handleTaskUpdate = (taskId: string, newStatus: string) => {
+    setTasks(
+      tasks.map((t) =>
+        t.id === taskId ? { ...t, status: newStatus as any } : t
+      )
+    )
   }
 
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Header */}
-      <div className="bg-white border-b border-gray-200 sticky top-0 z-20">
+      <div className="bg-white border-b border-gray-200">
         <div className="max-w-7xl mx-auto px-6 py-6">
           <div className="flex items-center justify-between">
             <div>
-              <h1 className="text-3xl font-bold text-gray-900">
-                🦞 Gideon Command Center
-              </h1>
-              <p className="text-gray-600 mt-1">
-                Agent orchestration & task management
-                {currentAgent && (
-                  <span className="ml-3 text-sm font-medium text-blue-600">
-                    • Logged in as {currentAgent}
-                  </span>
-                )}
-              </p>
+              <h1 className="text-3xl font-bold text-gray-900">🦞 Gideon Command Center</h1>
+              <p className="text-gray-600 mt-1">Agent orchestration & task management</p>
             </div>
-            <button
-              onClick={handleNewTask}
-              className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium transition"
-            >
+            <button className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium transition">
               + New Task
             </button>
           </div>
@@ -178,40 +166,12 @@ export default function Dashboard() {
         </div>
 
         {/* Content */}
-        {loading ? (
-          <div className="text-center py-12">
-            <p className="text-gray-600">Loading tasks...</p>
-          </div>
-        ) : activeTab === 'kanban' ? (
-          <KanbanBoard
-            tasks={tasks}
-            onTaskSelect={handleTaskSelect}
-          />
+        {activeTab === 'kanban' ? (
+          <KanbanBoard tasks={tasks} onTaskUpdate={handleTaskUpdate} />
         ) : (
-          <AgentRoster agents={AGENTS} tasks={tasks} />
+          <AgentRoster agents={SAMPLE_AGENTS} />
         )}
       </div>
-
-      {/* Modals */}
-      <TaskModal
-        isOpen={taskModalOpen}
-        task={selectedTask}
-        onClose={() => {
-          setTaskModalOpen(false)
-          setSelectedTask(null)
-        }}
-        onSave={handleTaskSave}
-        onDelete={handleTaskDelete}
-      />
-
-      <TaskDetailPanel
-        task={selectedTask}
-        isOpen={detailPanelOpen}
-        onClose={() => {
-          setDetailPanelOpen(false)
-        }}
-        onEdit={handleEditTask}
-      />
     </div>
   )
 }
