@@ -3,11 +3,11 @@
   "outputDirectory": ".next",
   "framework": "nextjs",
   "env": {
-    "NEXT_PUBLIC_SUPABASE_URL": "@supabase_url",
-    "NEXT_PUBLIC_SUPABASE_ANON_KEY": "@supabase_anon_key",
-    "SUPABASE_SERVICE_KEY": "@supabase_service_key",
+    "NEXT_PUBLIC_SUPABASE_URL": "https://iutjaqdczinobmndqatj.supabase.co",
+    "NEXT_PUBLIC_SUPABASE_ANON_KEY": "sb_publishable_CFkVnm0svWIa8ziFwxAczA_NP7f5WUY",
+    "SUPABASE_SERVICE_KEY": "sb_secret_rEV0jxzMfqxTaMt_DsJpA_uqsLFVSf",
     "NEXT_PUBLIC_APP_ENV": "production",
-    "NEXT_PUBLIC_APP_URL": "@app_url"
+    "NEXT_PUBLIC_APP_URL": "https://gideon-command-center.vercel.app"
   },
   "functions": {
     "app/api/**": {
