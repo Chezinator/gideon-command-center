@@ -53,7 +53,7 @@ export const taskRouter = router({
         return []
       }
 
-      return (data || []).map(row => ({
+      return (data || []).map((row: any) => ({
         id: row.id,
         title: row.payload.title,
         description: row.payload.description || '',
